@@ -112,7 +112,7 @@ async def generate_company_embedding(
     await db.execute(
         text("""
             UPDATE companies 
-            SET embedding = :vector::vector,
+            SET embedding = CAST(:vector AS vector),
                 embedding_text = :embed_text,
                 embedding_updated_at = NOW()
             WHERE id = :company_id
@@ -145,7 +145,7 @@ async def generate_notice_embedding(
     await db.execute(
         text("""
             UPDATE procurement_notices
-            SET embedding = :vector::vector,
+            SET embedding = CAST(:vector AS vector),
                 embedding_text = :embed_text,
                 embedding_updated_at = NOW()
             WHERE id = :notice_id
@@ -211,7 +211,7 @@ async def generate_all_embeddings(
                 await db.execute(
                     text("""
                         UPDATE public_buyers
-                        SET embedding = :vector::vector,
+                        SET embedding = CAST(:vector AS vector),
                             embedding_text = :embed_text,
                             embedding_updated_at = NOW()
                         WHERE id = :buyer_id
@@ -241,11 +241,11 @@ async def semantic_search_companies(
             SELECT 
                 id, business_id, name, city, industry_label,
                 employee_count, credit_rating,
-                1 - (embedding <=> :query_vec::vector) AS similarity
+                1 - (embedding <=> CAST(:query_vec AS vector)) AS similarity
             FROM companies
             WHERE embedding IS NOT NULL
-              AND 1 - (embedding <=> :query_vec::vector) >= :min_sim
-            ORDER BY embedding <=> :query_vec::vector
+              AND 1 - (embedding <=> CAST(:query_vec AS vector)) >= :min_sim
+            ORDER BY embedding <=> CAST(:query_vec AS vector)
             LIMIT :lim
         """),
         {"query_vec": vector_str, "min_sim": min_similarity, "lim": limit}
@@ -287,11 +287,11 @@ async def semantic_search_notices(
                 id, hilma_id, title, buyer_name, buyer_type,
                 cpv_main_label, cpv_category, estimated_value,
                 deadline, status, region,
-                1 - (embedding <=> :query_vec::vector) AS similarity
+                1 - (embedding <=> CAST(:query_vec AS vector)) AS similarity
             FROM procurement_notices
             WHERE embedding IS NOT NULL
               {status_clause}
-            ORDER BY embedding <=> :query_vec::vector
+            ORDER BY embedding <=> CAST(:query_vec AS vector)
             LIMIT :lim
         """),
         {"query_vec": vector_str, "lim": limit}

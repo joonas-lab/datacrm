@@ -14,6 +14,7 @@ from sqlalchemy import (
     Index, Integer, Numeric, String, Text, UniqueConstraint, CheckConstraint
 )
 from sqlalchemy.dialects.postgresql import JSONB, UUID
+from pgvector.sqlalchemy import Vector
 from sqlalchemy.orm import DeclarativeBase, relationship, Mapped, mapped_column
 from sqlalchemy.sql import func
 
@@ -161,6 +162,13 @@ class Company(Base):
     updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
     last_synced_at = Column(DateTime(timezone=True))
 
+    # AI/Embedding fields
+    embedding = Column(Vector(1024))
+    embedding_text = Column(Text)
+    embedding_updated_at = Column(DateTime(timezone=True))
+    ai_summary = Column(Text)
+    ai_industry_description = Column(Text)
+
     # Relationships
     financial_statements = relationship("FinancialStatement", back_populates="company", order_by="desc(FinancialStatement.fiscal_year)")
     roles = relationship("CompanyRole", back_populates="company")
@@ -292,6 +300,11 @@ class PublicBuyer(Base):
     sustainability_goals = Column(Text)
     sustainability_score = Column(Integer)
 
+    # Buyer AI/Embedding fields
+    embedding = Column(Vector(1024))
+    embedding_text = Column(Text)
+    embedding_updated_at = Column(DateTime(timezone=True))
+
     total_procurements = Column(Integer, default=0)
     active_framework_agreements = Column(Integer, default=0)
     expiring_contracts_12m = Column(Integer, default=0)
@@ -354,6 +367,11 @@ class ProcurementNotice(Base):
 
     source = Column(Enum('YTJ','PRH_XBRL','PRH_VIRRE','HILMA','TED','VEROHALLINTO','TRAFICOM_DOMAIN','TRAFICOM_VEHICLE','TILASTOKESKUS','DVV','HANDATA','ASIAKASTIETO','WEB_ANALYSIS','NEWS_SCRAPE','MANUAL', name='data_source', create_type=False), default="HILMA")
     source_url = Column(String(1000))
+
+    # Notice AI/Embedding fields
+    embedding = Column(Vector(1024))
+    embedding_text = Column(Text)
+    embedding_updated_at = Column(DateTime(timezone=True))
     raw_data = Column(JSONB)
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())

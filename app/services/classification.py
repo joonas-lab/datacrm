@@ -92,7 +92,9 @@ INDUSTRY_SEGMENTS = [
 async def seed_industry_segments(db: AsyncSession) -> int:
     """Populate industry segments into database with embeddings."""
     count = 0
-    for seg in INDUSTRY_SEGMENTS:
+    # Insert parents first (level 0), then level 1, then level 2
+    sorted_segments = sorted(INDUSTRY_SEGMENTS, key=lambda s: s["level"])
+    for seg in sorted_segments:
         # Check if exists
         existing = await db.execute(
             text("SELECT 1 FROM ai_industry_segments WHERE segment_code = :code"),
@@ -110,7 +112,7 @@ async def seed_industry_segments(db: AsyncSession) -> int:
             text("""
                 INSERT INTO ai_industry_segments 
                 (segment_code, segment_name_fi, parent_code, level, embedding)
-                VALUES (:code, :name, :parent, :level, :vec::vector)
+                VALUES (:code, :name, :parent, :level, CAST(:vec AS vector))
                 ON CONFLICT (segment_code) DO NOTHING
             """),
             {
