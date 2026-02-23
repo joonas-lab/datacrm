@@ -23,7 +23,9 @@ from app.models.database import (
     DataImport
 )
 
-DATABASE_URL = "postgresql+asyncpg://datacrm:datacrm@localhost:5432/datacrm"
+
+import os
+DATABASE_URL = os.getenv("DATABASE_URL", "postgresql+asyncpg://datacrm:datacrm@localhost:5432/datacrm")
 
 
 # ─── Test Data ────────────────────────────────────────────────

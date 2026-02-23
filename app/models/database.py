@@ -115,7 +115,7 @@ class Company(Base):
     business_id = Column(String(11), unique=True, nullable=False, index=True)
     name = Column(String(500), nullable=False)
     trade_names = Column(JSONB, default=[])
-    company_form = Column(String(10))
+    company_form = Column(Enum('OY','OYJ','KY','AY','OK','TMI','SÄÄ','RY','VOJ','KL','MUU', name='company_form', create_type=False))
     industry_code = Column(String(10), index=True)
     industry_label = Column(String(500))
     ai_industry_codes = Column(JSONB, default=[])
@@ -155,7 +155,7 @@ class Company(Base):
     payment_defaults = Column(Integer, default=0)
 
     # Meta
-    source = Column(String(20), default="YTJ")
+    source = Column(Enum('YTJ','PRH_XBRL','PRH_VIRRE','HILMA','TED','VEROHALLINTO','TRAFICOM_DOMAIN','TRAFICOM_VEHICLE','TILASTOKESKUS','DVV','HANDATA','ASIAKASTIETO','WEB_ANALYSIS','NEWS_SCRAPE','MANUAL', name='data_source', create_type=False), default="YTJ")
     raw_data = Column(JSONB)
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
@@ -202,7 +202,7 @@ class FinancialStatement(Base):
     taxable_income = Column(BigInteger)
     corporate_tax_paid = Column(BigInteger)
 
-    source = Column(String(20), default="PRH_XBRL")
+    source = Column(Enum('YTJ','PRH_XBRL','PRH_VIRRE','HILMA','TED','VEROHALLINTO','TRAFICOM_DOMAIN','TRAFICOM_VEHICLE','TILASTOKESKUS','DVV','HANDATA','ASIAKASTIETO','WEB_ANALYSIS','NEWS_SCRAPE','MANUAL', name='data_source', create_type=False), default="PRH_XBRL")
     xbrl_filing_id = Column(String(100))
     raw_data = Column(JSONB)
     created_at = Column(DateTime(timezone=True), server_default=func.now())
@@ -223,7 +223,7 @@ class Person(Base):
     phone = Column(String(50))
     linkedin_url = Column(String(500))
 
-    source = Column(String(20), default="YTJ")
+    source = Column(Enum('YTJ','PRH_XBRL','PRH_VIRRE','HILMA','TED','VEROHALLINTO','TRAFICOM_DOMAIN','TRAFICOM_VEHICLE','TILASTOKESKUS','DVV','HANDATA','ASIAKASTIETO','WEB_ANALYSIS','NEWS_SCRAPE','MANUAL', name='data_source', create_type=False), default="YTJ")
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
 
@@ -241,7 +241,7 @@ class CompanyRole(Base):
     role_type = Column(String(50))
     start_date = Column(Date)
     end_date = Column(Date)
-    source = Column(String(20), default="YTJ")
+    source = Column(Enum('YTJ','PRH_XBRL','PRH_VIRRE','HILMA','TED','VEROHALLINTO','TRAFICOM_DOMAIN','TRAFICOM_VEHICLE','TILASTOKESKUS','DVV','HANDATA','ASIAKASTIETO','WEB_ANALYSIS','NEWS_SCRAPE','MANUAL', name='data_source', create_type=False), default="YTJ")
     created_at = Column(DateTime(timezone=True), server_default=func.now())
 
     company = relationship("Company", back_populates="roles")
@@ -262,7 +262,7 @@ class Ownership(Base):
     share_count = Column(BigInteger)
     beneficial_owner = Column(Boolean, default=False)
     relationship_type = Column(String(50))
-    source = Column(String(20), default="YTJ")
+    source = Column(Enum('YTJ','PRH_XBRL','PRH_VIRRE','HILMA','TED','VEROHALLINTO','TRAFICOM_DOMAIN','TRAFICOM_VEHICLE','TILASTOKESKUS','DVV','HANDATA','ASIAKASTIETO','WEB_ANALYSIS','NEWS_SCRAPE','MANUAL', name='data_source', create_type=False), default="YTJ")
     created_at = Column(DateTime(timezone=True), server_default=func.now())
 
 
@@ -274,7 +274,7 @@ class PublicBuyer(Base):
     id = Column(UUID(as_uuid=True), primary_key=True, default=uuid4)
     business_id = Column(String(11), unique=True)
     name = Column(String(500), nullable=False)
-    buyer_type = Column(String(30), nullable=False)
+    buyer_type = Column(Enum('KUNTA','VALTIO','HYVINVOINTIALUE','YHTEISHANKINTAYKSIKKO','SEURAKUNTA','MUU_JULKINEN', name='buyer_type', create_type=False), nullable=False)
 
     region = Column(String(200), index=True)
     municipality_code = Column(String(5))
@@ -297,7 +297,7 @@ class PublicBuyer(Base):
     expiring_contracts_12m = Column(Integer, default=0)
     avg_contract_length_years = Column(Numeric(4, 1))
 
-    source = Column(String(20), default="HILMA")
+    source = Column(Enum('YTJ','PRH_XBRL','PRH_VIRRE','HILMA','TED','VEROHALLINTO','TRAFICOM_DOMAIN','TRAFICOM_VEHICLE','TILASTOKESKUS','DVV','HANDATA','ASIAKASTIETO','WEB_ANALYSIS','NEWS_SCRAPE','MANUAL', name='data_source', create_type=False), default="HILMA")
     raw_data = Column(JSONB)
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
@@ -321,13 +321,13 @@ class ProcurementNotice(Base):
 
     buyer_id = Column(UUID(as_uuid=True), ForeignKey("public_buyers.id"), index=True)
     buyer_name = Column(String(500), nullable=False)
-    buyer_type = Column(String(30))
+    buyer_type = Column(Enum('KUNTA','VALTIO','HYVINVOINTIALUE','YHTEISHANKINTAYKSIKKO','SEURAKUNTA','MUU_JULKINEN', name='buyer_type', create_type=False))
 
     title = Column(String(1000), nullable=False)
     description = Column(Text)
-    notice_type = Column(String(30), nullable=False)
-    procedure_type = Column(String(30))
-    status = Column(String(20), default="OPEN", index=True)
+    notice_type = Column(Enum('PRIOR_INFORMATION','CONTRACT_NOTICE','CONTRACT_AWARD','DESIGN_CONTEST','VOLUNTARY_EX_ANTE','MODIFICATION','CONCESSION', name='notice_type', create_type=False), nullable=False)
+    procedure_type = Column(Enum('OPEN','RESTRICTED','NEGOTIATED','COMPETITIVE_DIALOGUE','INNOVATION','DIRECT','FRAMEWORK','DPS', name='procurement_procedure', create_type=False))
+    status = Column(Enum('PLANNED','OPEN','CLOSING','CLOSED','EVALUATION','AWARDED','CANCELLED', name='procurement_status', create_type=False), default="OPEN", index=True)
 
     cpv_main = Column(String(10), index=True)
     cpv_main_label = Column(String(500))
@@ -352,7 +352,7 @@ class ProcurementNotice(Base):
     ai_keywords = Column(JSONB, default=[])
     ai_match_score = Column(Numeric(5, 2))
 
-    source = Column(String(20), default="HILMA")
+    source = Column(Enum('YTJ','PRH_XBRL','PRH_VIRRE','HILMA','TED','VEROHALLINTO','TRAFICOM_DOMAIN','TRAFICOM_VEHICLE','TILASTOKESKUS','DVV','HANDATA','ASIAKASTIETO','WEB_ANALYSIS','NEWS_SCRAPE','MANUAL', name='data_source', create_type=False), default="HILMA")
     source_url = Column(String(1000))
     raw_data = Column(JSONB)
     created_at = Column(DateTime(timezone=True), server_default=func.now())
@@ -378,7 +378,7 @@ class ProcurementLot(Base):
     cpv_main = Column(String(10))
     cpv_main_label = Column(String(500))
     estimated_value = Column(BigInteger)
-    status = Column(String(20))
+    status = Column(String(50), default='ACTIVE')
     created_at = Column(DateTime(timezone=True), server_default=func.now())
 
     notice = relationship("ProcurementNotice", back_populates="lots")
@@ -411,7 +411,7 @@ class ContractAward(Base):
     cpv_main = Column(String(10))
     cpv_category = Column(String(100))
 
-    source = Column(String(20), default="HILMA")
+    source = Column(Enum('YTJ','PRH_XBRL','PRH_VIRRE','HILMA','TED','VEROHALLINTO','TRAFICOM_DOMAIN','TRAFICOM_VEHICLE','TILASTOKESKUS','DVV','HANDATA','ASIAKASTIETO','WEB_ANALYSIS','NEWS_SCRAPE','MANUAL', name='data_source', create_type=False), default="HILMA")
     raw_data = Column(JSONB)
     created_at = Column(DateTime(timezone=True), server_default=func.now())
 
@@ -435,7 +435,7 @@ class SpendData(Base):
     amount = Column(BigInteger, nullable=False)
     category = Column(String(200))
     industry_code = Column(String(10))
-    source = Column(String(20), default="HANDATA")
+    source = Column(Enum('YTJ','PRH_XBRL','PRH_VIRRE','HILMA','TED','VEROHALLINTO','TRAFICOM_DOMAIN','TRAFICOM_VEHICLE','TILASTOKESKUS','DVV','HANDATA','ASIAKASTIETO','WEB_ANALYSIS','NEWS_SCRAPE','MANUAL', name='data_source', create_type=False), default="HANDATA")
     created_at = Column(DateTime(timezone=True), server_default=func.now())
 
 
@@ -453,7 +453,7 @@ class FrameworkAgreement(Base):
     end_date = Column(Date, index=True)
     max_value = Column(BigInteger)
     suppliers = Column(JSONB, default=[])
-    source = Column(String(20), default="HILMA")
+    source = Column(Enum('YTJ','PRH_XBRL','PRH_VIRRE','HILMA','TED','VEROHALLINTO','TRAFICOM_DOMAIN','TRAFICOM_VEHICLE','TILASTOKESKUS','DVV','HANDATA','ASIAKASTIETO','WEB_ANALYSIS','NEWS_SCRAPE','MANUAL', name='data_source', create_type=False), default="HILMA")
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
 
@@ -472,7 +472,7 @@ class Domain(Base):
     registration_date = Column(Date)
     expiry_date = Column(Date)
     nameservers = Column(JSONB, default=[])
-    source = Column(String(20), default="TRAFICOM_DOMAIN")
+    source = Column(Enum('YTJ','PRH_XBRL','PRH_VIRRE','HILMA','TED','VEROHALLINTO','TRAFICOM_DOMAIN','TRAFICOM_VEHICLE','TILASTOKESKUS','DVV','HANDATA','ASIAKASTIETO','WEB_ANALYSIS','NEWS_SCRAPE','MANUAL', name='data_source', create_type=False), default="TRAFICOM_DOMAIN")
     created_at = Column(DateTime(timezone=True), server_default=func.now())
 
     company = relationship("Company", back_populates="domains")
@@ -491,7 +491,7 @@ class Technology(Base):
     confidence = Column(Numeric(5, 2))
     first_detected = Column(Date)
     last_detected = Column(Date)
-    source = Column(String(20), default="WEB_ANALYSIS")
+    source = Column(Enum('YTJ','PRH_XBRL','PRH_VIRRE','HILMA','TED','VEROHALLINTO','TRAFICOM_DOMAIN','TRAFICOM_VEHICLE','TILASTOKESKUS','DVV','HANDATA','ASIAKASTIETO','WEB_ANALYSIS','NEWS_SCRAPE','MANUAL', name='data_source', create_type=False), default="WEB_ANALYSIS")
     created_at = Column(DateTime(timezone=True), server_default=func.now())
 
     company = relationship("Company", back_populates="technologies")
@@ -508,9 +508,9 @@ class IPRight(Base):
     filing_date = Column(Date)
     registration_date = Column(Date)
     expiry_date = Column(Date)
-    status = Column(String(50))
+    status = Column(String(50), default='ACTIVE')
     ipc_codes = Column(JSONB, default=[])
-    source = Column(String(20), default="YTJ")
+    source = Column(Enum('YTJ','PRH_XBRL','PRH_VIRRE','HILMA','TED','VEROHALLINTO','TRAFICOM_DOMAIN','TRAFICOM_VEHICLE','TILASTOKESKUS','DVV','HANDATA','ASIAKASTIETO','WEB_ANALYSIS','NEWS_SCRAPE','MANUAL', name='data_source', create_type=False), default="YTJ")
     raw_data = Column(JSONB)
     created_at = Column(DateTime(timezone=True), server_default=func.now())
 
@@ -526,7 +526,7 @@ class Vehicle(Base):
     vehicle_count = Column(Integer)
     vehicle_categories = Column(JSONB, default={})
     snapshot_date = Column(Date)
-    source = Column(String(20), default="TRAFICOM_VEHICLE")
+    source = Column(Enum('YTJ','PRH_XBRL','PRH_VIRRE','HILMA','TED','VEROHALLINTO','TRAFICOM_DOMAIN','TRAFICOM_VEHICLE','TILASTOKESKUS','DVV','HANDATA','ASIAKASTIETO','WEB_ANALYSIS','NEWS_SCRAPE','MANUAL', name='data_source', create_type=False), default="TRAFICOM_VEHICLE")
     created_at = Column(DateTime(timezone=True), server_default=func.now())
 
 
@@ -540,14 +540,14 @@ class Signal(Base):
     buyer_id = Column(UUID(as_uuid=True), ForeignKey("public_buyers.id", ondelete="CASCADE"))
     person_id = Column(UUID(as_uuid=True), ForeignKey("people.id", ondelete="SET NULL"))
 
-    signal_type = Column(String(30), nullable=False, index=True)
+    signal_type = Column(Enum('NEWS','RECRUITMENT','CONTRACT_WIN','FINANCIAL_CHANGE','MANAGEMENT_CHANGE','NAME_CHANGE','ADDRESS_CHANGE','REGISTRATION','FUNDING','MERGER','BANKRUPTCY','PATENT','TRADEMARK', name='signal_type', create_type=False), nullable=False, index=True)
     title = Column(String(500))
     description = Column(Text)
     url = Column(String(1000))
     severity = Column(String(20), default="INFO")
 
     event_date = Column(Date, index=True)
-    source = Column(String(20))
+    source = Column(Enum('YTJ','PRH_XBRL','PRH_VIRRE','HILMA','TED','VEROHALLINTO','TRAFICOM_DOMAIN','TRAFICOM_VEHICLE','TILASTOKESKUS','DVV','HANDATA','ASIAKASTIETO','WEB_ANALYSIS','NEWS_SCRAPE','MANUAL', name='data_source', create_type=False))
     raw_data = Column(JSONB)
     created_at = Column(DateTime(timezone=True), server_default=func.now(), index=True)
 
@@ -586,7 +586,7 @@ class DataImport(Base):
     __tablename__ = "data_imports"
 
     id = Column(UUID(as_uuid=True), primary_key=True, default=uuid4)
-    source = Column(String(20), nullable=False, index=True)
+    source = Column(Enum('YTJ','PRH_XBRL','PRH_VIRRE','HILMA','TED','VEROHALLINTO','TRAFICOM_DOMAIN','TRAFICOM_VEHICLE','TILASTOKESKUS','DVV','HANDATA','ASIAKASTIETO','WEB_ANALYSIS','NEWS_SCRAPE','MANUAL', name='data_source', create_type=False), nullable=False, index=True)
     import_type = Column(String(50), nullable=False)
     started_at = Column(DateTime(timezone=True), server_default=func.now())
     completed_at = Column(DateTime(timezone=True))
