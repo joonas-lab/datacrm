@@ -1,0 +1,82 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "Docker: Start All",
+            "type": "shell",
+            "command": "docker compose up -d",
+            "group": "build",
+            "problemMatcher": []
+        },
+        {
+            "label": "Docker: Stop All",
+            "type": "shell",
+            "command": "docker compose down",
+            "problemMatcher": []
+        },
+        {
+            "label": "Docker: Rebuild",
+            "type": "shell",
+            "command": "docker compose up -d --build",
+            "group": "build",
+            "problemMatcher": []
+        },
+        {
+            "label": "Docker: Logs (API)",
+            "type": "shell",
+            "command": "docker compose logs -f api",
+            "isBackground": true,
+            "problemMatcher": []
+        },
+        {
+            "label": "DB: Seed Data",
+            "type": "shell",
+            "command": "docker compose exec api python -m scripts.seed",
+            "problemMatcher": []
+        },
+        {
+            "label": "DB: Reset (destroy + recreate)",
+            "type": "shell",
+            "command": "docker compose down -v && docker compose up -d",
+            "problemMatcher": []
+        },
+        {
+            "label": "DB: psql shell",
+            "type": "shell",
+            "command": "docker compose exec db psql -U datacrm",
+            "problemMatcher": []
+        },
+        {
+            "label": "AI: Generate Embeddings",
+            "type": "shell",
+            "command": "curl -X POST http://localhost:8000/api/v1/ai/embeddings/generate",
+            "problemMatcher": []
+        },
+        {
+            "label": "AI: Seed Industry Segments",
+            "type": "shell",
+            "command": "curl -X POST http://localhost:8000/api/v1/ai/setup/seed-segments",
+            "problemMatcher": []
+        },
+        {
+            "label": "Test: Run All",
+            "type": "shell",
+            "command": "docker compose exec api python -m pytest tests/ -v",
+            "group": "test",
+            "problemMatcher": []
+        },
+        {
+            "label": "Local: Install deps",
+            "type": "shell",
+            "command": "pip install -r requirements.txt -r requirements-dev.txt",
+            "problemMatcher": []
+        },
+        {
+            "label": "Local: Run API",
+            "type": "shell",
+            "command": "uvicorn app.main:app --reload --port 8000",
+            "isBackground": true,
+            "problemMatcher": []
+        }
+    ]
+}

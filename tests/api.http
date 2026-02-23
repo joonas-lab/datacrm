@@ -1,0 +1,129 @@
+# ═══════════════════════════════════════════════════
+# DataCRM — API Test Requests
+# VS Code REST Client (humao.rest-client)
+# ═══════════════════════════════════════════════════
+
+@baseUrl = http://localhost:8000
+@api = {{baseUrl}}/api/v1
+
+### ─── Health ──────────────────────────────────────
+
+GET {{baseUrl}}/health
+
+### ─── Root ────────────────────────────────────────
+
+GET {{baseUrl}}/
+
+### ═══════════════════════════════════════════════════
+### YRITYKSET
+### ═══════════════════════════════════════════════════
+
+### Listaa yritykset
+GET {{api}}/companies?page=1&page_size=10
+
+### Hae nimellä
+GET {{api}}/companies?q=Gofore
+
+### Hae Y-tunnuksella
+GET {{api}}/companies/by-business-id/1710128-9
+
+### Suodata: IT-yritykset Tampereella
+GET {{api}}/companies?city=Tampere&industry_code=62
+
+### ═══════════════════════════════════════════════════
+### HANKINTAILMOITUKSET
+### ═══════════════════════════════════════════════════
+
+### Avoimet ilmoitukset
+GET {{api}}/procurement/open
+
+### Pian sulkeutuvat (7 päivää)
+GET {{api}}/procurement/closing-soon?days=7
+
+### Hae CPV-kategorialla
+GET {{api}}/procurement?cpv_category=IT&status=OPEN
+
+### Hae alueella
+GET {{api}}/procurement?region=Pirkanmaa
+
+### ═══════════════════════════════════════════════════
+### HANKINTAYKSIKÖT
+### ═══════════════════════════════════════════════════
+
+### Listaa ostajat
+GET {{api}}/buyers?sort_by=procurement_budget
+
+### Suodata kunnat
+GET {{api}}/buyers?buyer_type=KUNTA
+
+### ═══════════════════════════════════════════════════
+### ANALYTIIKKA
+### ═══════════════════════════════════════════════════
+
+### Päädashboard
+GET {{api}}/analytics/dashboard
+
+### Julkisen sektorin dashboard
+GET {{api}}/analytics/public-dashboard
+
+### CPV-tilastot
+GET {{api}}/analytics/procurement/cpv-stats
+
+### Aluetilastot
+GET {{api}}/analytics/procurement/region-stats
+
+### ═══════════════════════════════════════════════════
+### AI / GENAI
+### ═══════════════════════════════════════════════════
+
+### Semanttinen yrityshaku
+GET {{api}}/ai/search/companies?q=tamperelaisia IT-konsultteja
+
+### Semanttinen hankintahaku
+GET {{api}}/ai/search/notices?q=terveydenhuollon tietojärjestelmähankintoja
+
+### ── Setup (aja ensin) ───────────────────────────
+
+### Alusta toimialasegmentit
+POST {{api}}/ai/setup/seed-segments
+
+### Generoi embeddings
+POST {{api}}/ai/embeddings/generate?entity_type=ALL&batch_size=100
+
+### ── AI-tiivistelmät ─────────────────────────────
+
+### Tiivistä hankintailmoitus (korvaa UUID oikealla)
+# POST {{api}}/ai/summarize/notice/NOTICE_UUID_HERE
+
+### Tiivistä yritysprofiili
+# POST {{api}}/ai/summarize/company/COMPANY_UUID_HERE
+
+### Tiivistä ostajaprofili
+# POST {{api}}/ai/summarize/buyer/BUYER_UUID_HERE
+
+### ── Matchaus ────────────────────────────────────
+
+### Etsi toimittajat hankinnalle
+# GET {{api}}/ai/match/notice/NOTICE_UUID_HERE/suppliers?limit=10
+
+### Etsi hankinnat yritykselle
+# GET {{api}}/ai/match/company/COMPANY_UUID_HERE/notices?limit=10
+
+### ── Toimialaluokittelu ──────────────────────────
+
+### Luokittele yritys
+# POST {{api}}/ai/classify/company/COMPANY_UUID_HERE
+
+### Batch-luokittelu
+POST {{api}}/ai/classify/batch?batch_size=10
+
+### Listaa segmentit
+GET {{api}}/ai/classify/segments
+
+### Listaa pääsegmentit
+GET {{api}}/ai/classify/segments?level=0
+
+### ── Kustannusseuranta ───────────────────────────
+
+### AI-kustannukset (30 pv)
+GET {{api}}/ai/costs?days=30

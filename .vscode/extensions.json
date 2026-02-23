@@ -1,0 +1,30 @@
+{
+    "recommendations": [
+        // Python
+        "ms-python.python",
+        "ms-python.vscode-pylance",
+        "charliermarsh.ruff",
+        
+        // Claude Code
+        "anthropic.claude-code",
+
+        // Docker
+        "ms-azuretools.vscode-docker",
+        
+        // Database
+        "ckolkman.vscode-postgres",
+        "adpyke.vscode-sql-formatter",
+        
+        // API testing
+        "humao.rest-client",
+        
+        // Git
+        "eamodio.gitlens",
+        "mhutchie.git-graph",
+        
+        // General
+        "mikestead.dotenv",
+        "redhat.vscode-yaml",
+        "tamasfe.even-better-toml"
+    ]
+}

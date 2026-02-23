@@ -1,0 +1,52 @@
+version: "3.9"
+
+services:
+  # ─── PostgreSQL ───────────────────────────────
+  db:
+    image: pgvector/pgvector:pg16
+    container_name: datacrm-db
+    environment:
+      POSTGRES_DB: datacrm
+      POSTGRES_USER: datacrm
+      POSTGRES_PASSWORD: datacrm
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./migrations/001_initial_schema.sql:/docker-entrypoint-initdb.d/001_schema.sql
+      - ./migrations/002_ai_layer.sql:/docker-entrypoint-initdb.d/002_ai_layer.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U datacrm"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  # ─── FastAPI Backend ──────────────────────────
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: datacrm-api
+    environment:
+      DATABASE_URL: postgresql+asyncpg://datacrm:datacrm@db:5432/datacrm
+      SQL_ECHO: "false"
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      CLAUDE_MODEL: claude-sonnet-4-20250514
+      VOYAGE_API_KEY: ${VOYAGE_API_KEY:-}
+      EMBEDDING_DIM: "1024"
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./app:/app/app
+      - ./scripts:/app/scripts
+    depends_on:
+      db:
+        condition: service_healthy
+    command: >
+      uvicorn app.main:app
+      --host 0.0.0.0
+      --port 8000
+      --reload
+
+volumes:
+  pgdata:
